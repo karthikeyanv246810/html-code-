@@ -1,0 +1,716 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quizz Mine</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #061b35, #087f8c, #16a34a);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 22px;
+    padding: 40px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+    backdrop-filter: blur(12px);
+}
+
+h1 {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 10px;
+    color: #a7f3d0;
+}
+
+.subtitle {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #e0f2fe;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    font-size: 16px;
+    background: #f8fafc;
+    color: #102a43;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #34d399;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    background: linear-gradient(90deg, #059669, #0284c7);
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.secondary {
+    background: #164e63;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.question-heading {
+    font-size: 25px;
+    margin: 20px 0;
+    line-height: 1.5;
+}
+
+.progress {
+    background: rgba(255,255,255,0.2);
+    height: 9px;
+    border-radius: 10px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: #6ee7b7;
+    transition: width 0.3s;
+}
+
+.option {
+    background: #f1f5f9;
+    color: #102a43;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    border: 2px solid transparent;
+}
+
+.option:hover {
+    border-color: #34d399;
+    background: #d1fae5;
+}
+
+.option.correct {
+    background: #bbf7d0;
+    border-color: #16a34a;
+}
+
+.option.wrong {
+    background: #fecaca;
+    border-color: #dc2626;
+}
+
+.option.disabled {
+    pointer-events: none;
+}
+
+.feedback {
+    font-weight: bold;
+    margin-top: 18px;
+    min-height: 25px;
+    font-size: 17px;
+}
+
+.score {
+    text-align: center;
+    font-size: 25px;
+    margin: 25px 0;
+    color: #a7f3d0;
+}
+
+.small-text {
+    text-align: center;
+    color: #dbeafe;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 24px 18px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .question-heading {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="container" id="setupScreen">
+
+    <h1>Quizz Mine</h1>
+    <p class="subtitle">Learn. Practice. Challenge Yourself.</p>
+
+    <label for="username">Your Name</label>
+    <input type="text" id="username" placeholder="Enter your name">
+
+    <label for="topic">Select Programming Language</label>
+    <select id="topic">
+        <option value="C Programming">C Programming</option>
+        <option value="C++">C++</option>
+        <option value="Python">Python</option>
+        <option value="Java">Java</option>
+        <option value="JavaScript">JavaScript</option>
+    </select>
+
+    <label for="difficulty">Difficulty Level</label>
+    <select id="difficulty">
+        <option value="Mixed">Mixed - All Levels</option>
+        <option value="Easy">Easy</option>
+        <option value="Normal">Normal</option>
+        <option value="Hard">Hard</option>
+        <option value="Advanced">Advanced</option>
+    </select>
+
+    <label for="count">Number of Questions</label>
+    <select id="count">
+        <option value="5">5 Questions</option>
+        <option value="10">10 Questions</option>
+        <option value="15">15 Questions</option>
+        <option value="20">20 Questions</option>
+    </select>
+
+    <button onclick="startQuiz()">Generate Quiz</button>
+
+    <p class="small-text">Choose your topic and test your programming knowledge!</p>
+</div>
+
+
+<!-- QUIZ SCREEN -->
+<div class="container hidden" id="quizScreen">
+
+    <h1>Quizz Mine</h1>
+    <p class="subtitle" id="welcome"></p>
+
+    <p id="questionCounter"></p>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <h2 class="question-heading" id="question"></h2>
+
+    <div id="options"></div>
+
+    <p class="feedback" id="feedback"></p>
+
+    <button id="nextButton" class="hidden" onclick="nextQuestion()">
+        Next Question
+    </button>
+
+</div>
+
+
+<!-- RESULT SCREEN -->
+<div class="container hidden" id="resultScreen">
+
+    <h1>Quiz Completed!</h1>
+
+    <p class="subtitle" id="resultMessage"></p>
+
+    <div class="score" id="finalScore"></div>
+
+    <p id="percentage" class="subtitle"></p>
+
+    <button onclick="restartQuiz()">Play Again</button>
+
+    <button class="secondary" onclick="goHome()">Back to Home</button>
+
+</div>
+
+
+<script>
+
+// ======================================
+// QUESTION BANK
+// ======================================
+
+// Each question format:
+// [Question, Option 1, Option 2, Option 3, Option 4, Correct Answer]
+
+const questionBank = {
+
+"C Programming": {
+
+Easy: [
+["Who developed C language?", "James Gosling", "Dennis Ritchie", "Bjarne Stroustrup", "Guido van Rossum", "Dennis Ritchie"],
+["Which symbol ends a C statement?", ".", ",", ";", ":", ";"],
+["Which function is the starting point of a C program?", "start()", "main()", "run()", "begin()", "main()"],
+["Which data type stores a whole number?", "float", "int", "char", "double", "int"],
+["Which symbol is used for a single-line comment?", "//", "##", "<!--", "**", "//"]
+],
+
+Normal: [
+["Which header file is used for printf()?", "stdlib.h", "math.h", "stdio.h", "string.h", "stdio.h"],
+["Which operator gives the remainder?", "/", "*", "%", "+", "%"],
+["Which loop executes at least once?", "for", "while", "do-while", "if", "do-while"],
+["What is the size of char in C?", "1 byte", "2 bytes", "4 bytes", "8 bytes", "1 byte"],
+["Which keyword is used to define a constant?", "fixed", "const", "constant", "static", "const"]
+],
+
+Hard: [
+["Which function allocates memory dynamically?", "printf()", "malloc()", "scanf()", "strlen()", "malloc()"],
+["Which operator accesses a structure member through a pointer?", ".", "->", "::", "&", "->"],
+["What does sizeof() return?", "Float", "Integer", "String", "Character", "Integer"],
+["Which function releases dynamically allocated memory?", "delete()", "remove()", "free()", "clear()", "free()"],
+["What is a NULL pointer?", "A pointer to zero value", "A pointer to no valid object", "A character pointer", "An array", "A pointer to no valid object"]
+],
+
+Advanced: [
+["Which storage class retains a local variable between function calls?", "auto", "register", "static", "extern", "static"],
+["What is recursion?", "A loop", "A function calling itself", "A pointer", "A data type", "A function calling itself"],
+["Which function compares two strings?", "strcpy()", "strcmp()", "strcat()", "strlen()", "strcmp()"],
+["What is the result of 5/2 in integer arithmetic?", "2", "2.5", "3", "0", "2"],
+["Which preprocessor directive defines a macro?", "#include", "#define", "#ifdef", "#endif", "#define"]
+]
+
+},
+
+"C++": {
+
+Easy: [
+["Who developed C++?", "Dennis Ritchie", "Bjarne Stroustrup", "James Gosling", "Guido van Rossum", "Bjarne Stroustrup"],
+["Which symbol is used for output in C++?", ">>", "<<", "&&", "==", "<<"],
+["Which keyword creates a class?", "object", "struct", "class", "define", "class"],
+["Which function is the entry point?", "start()", "main()", "run()", "init()", "main()"],
+["Which header provides cout?", "iostream", "stdio.h", "math.h", "string.h", "iostream"]
+],
+
+Normal: [
+["What is an object?", "A class variable", "An instance of a class", "A function", "A loop", "An instance of a class"],
+["Which concept hides internal implementation?", "Inheritance", "Encapsulation", "Iteration", "Recursion", "Encapsulation"],
+["Which operator is used for scope resolution?", ".", "->", "::", ":", "::"],
+["Which keyword is used for inheritance?", "extends", "inherits", ":", "implements", ":"],
+["Which function has the same name as its class?", "Destructor", "Constructor", "Operator", "Friend", "Constructor"]
+],
+
+Hard: [
+["Which feature allows the same function name with different parameters?", "Overloading", "Overriding", "Inheritance", "Abstraction", "Overloading"],
+["Which keyword prevents further inheritance?", "static", "final", "virtual", "const", "final"],
+["Which operator allocates dynamic memory?", "malloc", "new", "create", "alloc", "new"],
+["Which concept allows runtime polymorphism?", "Function overloading", "Virtual functions", "Templates", "Namespaces", "Virtual functions"],
+["Which symbol represents a destructor?", "~", "!", "#", "@", "~"]
+],
+
+Advanced: [
+["What is a pure virtual function?", "A function with no body", "A function with default value", "A static function", "A private function", "A function with no body"],
+["Which cast performs runtime-checked downcasting?", "static_cast", "reinterpret_cast", "dynamic_cast", "const_cast", "dynamic_cast"],
+["What is RAII?", "Resource Acquisition Is Initialization", "Runtime Array Access Interface", "Random Allocation", "Recursive Algorithm", "Resource Acquisition Is Initialization"],
+["Which container stores unique sorted keys?", "vector", "list", "map", "set", "set"],
+["What is a template used for?", "Generic programming", "File handling", "Memory deletion", "Input only", "Generic programming"]
+]
+
+},
+
+"Python": {
+
+Easy: [
+["Who created Python?", "Dennis Ritchie", "James Gosling", "Guido van Rossum", "Bjarne Stroustrup", "Guido van Rossum"],
+["Which function displays output?", "input()", "print()", "display()", "show()", "print()"],
+["Which symbol starts a comment?", "//", "#", "/*", "--", "#"],
+["Which data type stores whole numbers?", "str", "float", "int", "list", "int"],
+["Which keyword defines a function?", "function", "fun", "def", "define", "def"]
+],
+
+Normal: [
+["Which collection is ordered and mutable?", "tuple", "list", "set", "frozenset", "list"],
+["Which keyword handles exceptions?", "catch", "error", "try", "throw", "try"],
+["What does len() return?", "Data type", "Length", "Memory size", "Index", "Length"],
+["Which operator performs exponentiation?", "^", "**", "//", "%", "**"],
+["Which keyword is used for a loop over a sequence?", "repeat", "foreach", "for", "loop", "for"]
+],
+
+Hard: [
+["Which keyword creates a generator?", "return", "yield", "generate", "next", "yield"],
+["What is a lambda function?", "Anonymous function", "Loop", "Class", "Module", "Anonymous function"],
+["Which method adds an item to a list?", "insert()", "append()", "add()", "push()", "append()"],
+["Which data type stores unique values?", "list", "tuple", "set", "string", "set"],
+["What does self represent in a class method?", "The class itself", "The current instance", "A global variable", "A module", "The current instance"]
+],
+
+Advanced: [
+["What is a decorator?", "A function modifying another function", "A loop", "A data type", "A package", "A function modifying another function"],
+["Which module supports regular expressions?", "math", "re", "os", "sys", "re"],
+["What is GIL in CPython?", "Global Interpreter Lock", "General Input Library", "Global Integer List", "Graphical Interface Layer", "Global Interpreter Lock"],
+["Which method creates an iterator from an iterable?", "iter()", "next()", "range()", "map()", "iter()"],
+["What does __init__() do?", "Deletes an object", "Initializes an instance", "Imports a module", "Ends a program", "Initializes an instance"]
+]
+
+},
+
+"Java": {
+
+Easy: [
+["Who developed Java?", "Dennis Ritchie", "James Gosling", "Guido van Rossum", "Bjarne Stroustrup", "James Gosling"],
+["Which keyword defines a class?", "object", "class", "struct", "define", "class"],
+["Which method is the entry point?", "start()", "run()", "main()", "init()", "main()"],
+["Which symbol ends a Java statement?", ".", ",", ";", ":", ";"],
+["Which keyword creates an object?", "new", "create", "make", "object", "new"]
+],
+
+Normal: [
+["Which keyword is used for inheritance?", "implements", "extends", "inherits", "super", "extends"],
+["Which package is automatically imported?", "java.util", "java.io", "java.lang", "java.net", "java.lang"],
+["Which type stores true or false?", "int", "boolean", "char", "float", "boolean"],
+["Which keyword prevents inheritance?", "static", "const", "final", "private", "final"],
+["Which block handles exceptions?", "check", "try-catch", "error", "throw-only", "try-catch"]
+],
+
+Hard: [
+["Which interface represents a sequence of elements?", "Runnable", "List", "Serializable", "Comparable", "List"],
+["Which keyword refers to the parent class?", "this", "parent", "super", "base", "super"],
+["Which collection does not allow duplicate elements?", "List", "ArrayList", "Set", "Vector", "Set"],
+["What is method overloading?", "Same name with different parameters", "Same method in parent", "Deleting a method", "Changing return only", "Same name with different parameters"],
+["Which keyword starts a thread?", "execute", "start", "begin", "runNow", "start"]
+],
+
+Advanced: [
+["What is JVM?", "Java Variable Method", "Java Virtual Machine", "Java Verified Module", "Java Visual Mode", "Java Virtual Machine"],
+["Which keyword guarantees visibility of a variable across threads?", "volatile", "transient", "native", "strictfp", "volatile"],
+["What is a functional interface?", "Interface with one abstract method", "Interface with no methods", "Class with one method", "Static class", "Interface with one abstract method"],
+["Which feature allows automatic memory management?", "Pointers", "Garbage collection", "Manual allocation", "Destructors", "Garbage collection"],
+["Which API is commonly used for asynchronous stages?", "Stream API", "CompletableFuture", "Scanner", "Collections", "CompletableFuture"]
+]
+
+},
+
+"JavaScript": {
+
+Easy: [
+["Which keyword declares a variable?", "int", "let", "string", "define", "let"],
+["Which method displays a message?", "print()", "alert()", "show()", "write()", "alert()"],
+["Which symbol is used for single-line comments?", "#", "//", "<!--", "**", "//"],
+["Which keyword defines a function?", "function", "method", "define", "func", "function"],
+["Which data type represents true or false?", "number", "string", "boolean", "object", "boolean"]
+],
+
+Normal: [
+["Which method adds an item to an array?", "push()", "pop()", "shift()", "join()", "push()"],
+["Which operator checks strict equality?", "=", "==", "===", "!=", "==="],
+["Which method converts JSON text to an object?", "JSON.stringify()", "JSON.parse()", "JSON.convert()", "parseInt()", "JSON.parse()"],
+["Which keyword declares a block-scoped constant?", "var", "let", "const", "static", "const"],
+["Which method selects an element by ID?", "getElementById()", "queryAll()", "selectId()", "findId()", "getElementById()"]
+],
+
+Hard: [
+["What does a Promise represent?", "A future asynchronous result", "A loop", "A variable", "A DOM element", "A future asynchronous result"],
+["Which array method creates a new transformed array?", "forEach()", "map()", "push()", "pop()", "map()"],
+["What does event bubbling mean?", "Event travels from child to parent", "Event is deleted", "Event runs twice", "Event stops immediately", "Event travels from child to parent"],
+["Which operator safely accesses a nested property?", ".", "?.", "::", "->", "?."],
+["What does closure allow?", "Access to outer scope variables", "Delete variables", "Stop execution", "Create HTML", "Access to outer scope variables"]
+],
+
+Advanced: [
+["What is the event loop responsible for?", "Managing asynchronous callbacks", "Styling pages", "Compiling CSS", "Creating HTML", "Managing asynchronous callbacks"],
+["What does Promise.all() do?", "Waits for all promises to settle successfully", "Runs one promise", "Cancels promises", "Creates a loop", "Waits for all promises to settle successfully"],
+["What is a JavaScript Proxy used for?", "Customising object operations", "Creating CSS", "Handling images only", "Declaring classes", "Customising object operations"],
+["What does Object.freeze() do?", "Prevents changes to an object", "Deletes an object", "Copies an object", "Converts to JSON", "Prevents changes to an object"],
+["What is hoisting?", "Declarations are processed before execution", "Moving HTML", "Deleting functions", "Sorting arrays", "Declarations are processed before execution"]
+]
+
+}
+
+};
+
+
+// ======================================
+// QUIZ VARIABLES
+// ======================================
+
+let playerName = "";
+let selectedQuestions = [];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+
+// ======================================
+// START QUIZ
+// ======================================
+
+function startQuiz() {
+
+    playerName = document.getElementById("username").value.trim();
+
+    const topic = document.getElementById("topic").value;
+    const difficulty = document.getElementById("difficulty").value;
+    const count = Number(document.getElementById("count").value);
+
+    if (!playerName) {
+        alert("Please enter your name!");
+        return;
+    }
+
+    let availableQuestions = [];
+
+    const topicQuestions = questionBank[topic];
+
+    if (difficulty === "Mixed") {
+
+        Object.keys(topicQuestions).forEach(level => {
+            topicQuestions[level].forEach(question => {
+                availableQuestions.push(question);
+            });
+        });
+
+    } else {
+        availableQuestions = [...topicQuestions[difficulty]];
+    }
+
+    if (count > availableQuestions.length) {
+        alert(
+            "Only " + availableQuestions.length +
+            " questions are available for this difficulty. " +
+            "Choose Mixed difficulty or reduce the question count."
+        );
+        return;
+    }
+
+    selectedQuestions = availableQuestions
+        .sort(() => Math.random() - 0.5)
+        .slice(0, count);
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("setupScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+        "Welcome, " + playerName + "! Topic: " + topic;
+
+    showQuestion();
+}
+
+
+// ======================================
+// DISPLAY QUESTION
+// ======================================
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = selectedQuestions[currentQuestion];
+
+    document.getElementById("questionCounter").textContent =
+        "Question " + (currentQuestion + 1) +
+        " of " + selectedQuestions.length;
+
+    document.getElementById("progressBar").style.width =
+        ((currentQuestion / selectedQuestions.length) * 100) + "%";
+
+    document.getElementById("question").textContent = q[0];
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextButton").classList.add("hidden");
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    const answers = q.slice(1, 5);
+    const correctAnswer = q[5];
+
+    const shuffledOptions = [...answers].sort(
+        () => Math.random() - 0.5
+    );
+
+    shuffledOptions.forEach(option => {
+
+        const button = document.createElement("div");
+
+        button.className = "option";
+        button.textContent = option;
+
+        button.onclick = function() {
+            checkAnswer(button, option, correctAnswer);
+        };
+
+        optionsDiv.appendChild(button);
+
+    });
+
+}
+
+
+// ======================================
+// CHECK ANSWER
+// ======================================
+
+function checkAnswer(button, selected, correct) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const options = document.querySelectorAll(".option");
+
+    options.forEach(option => {
+
+        option.classList.add("disabled");
+
+        if (option.textContent === correct) {
+            option.classList.add("correct");
+        }
+
+    });
+
+    if (selected === correct) {
+
+        score++;
+
+        document.getElementById("feedback").textContent =
+            "Correct answer! Well done!";
+
+        document.getElementById("feedback").style.color =
+            "#86efac";
+
+    } else {
+
+        button.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "Incorrect! Correct answer: " + correct;
+
+        document.getElementById("feedback").style.color =
+            "#fecaca";
+
+    }
+
+    document.getElementById("nextButton").classList.remove("hidden");
+
+}
+
+
+// ======================================
+// NEXT QUESTION
+// ======================================
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < selectedQuestions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+
+// ======================================
+// RESULT SCREEN
+// ======================================
+
+function showResult() {
+
+    document.getElementById("quizScreen").classList.add("hidden");
+
+    document.getElementById("resultScreen").classList.remove("hidden");
+
+    const total = selectedQuestions.length;
+
+    const percentage = Math.round((score / total) * 100);
+
+    document.getElementById("resultMessage").textContent =
+        "Great effort, " + playerName + "!";
+
+    document.getElementById("finalScore").textContent =
+        "Your Score: " + score + " / " + total;
+
+    document.getElementById("percentage").textContent =
+        "Percentage: " + percentage + "%";
+
+    document.getElementById("progressBar").style.width = "100%";
+
+}
+
+
+// ======================================
+// RESTART QUIZ
+// ======================================
+
+function restartQuiz() {
+
+    document.getElementById("resultScreen").classList.add("hidden");
+
+    document.getElementById("setupScreen").classList.remove("hidden");
+
+}
+
+
+// ======================================
+// BACK TO HOME
+// ======================================
+
+function goHome() {
+
+    document.getElementById("resultScreen").classList.add("hidden");
+
+    document.getElementById("setupScreen").classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
